@@ -1,43 +1,59 @@
-# sdet-jobs
+# SdetJobs
 
-A job board for test automation and SDET roles. Domain not yet bought. Listings are collected
-from public feeds, deduplicated, and shown for free with an outbound link. Paid listings
-sit above that layer with a page of their own.
+This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
-## Read in this order
+## Development server
 
-1. **`docs/adr/`** decides the architecture, and only the architecture. Each ADR ends
-   with a `Source` section, so a decision can be checked against what it was based on
-   rather than taken on trust. `docs/adr/README.md` says how one gets written.
-2. **`docs/architecture.md`** says which folder holds what, and the three rules that keep
-   it from rotting.
-3. **`docs/conventions.md`** covers naming, comments, testing style and commit scope,
-   the judgment calls lint and `tsc` cannot make for you.
+To start a local development server, run:
 
-## Why this exists
+```bash
+ng serve
+```
 
-Two goals, in this order.
+Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
-**A portfolio project that generates interview answers.** Most portfolio projects are a
-login form and a CRUD list, which is why they are indistinguishable from each other. This
-one has three properties that are rare and that an interviewer can dig into:
+## Code scaffolding
 
-- **money**: webhook idempotency, replay, out-of-order delivery, and entitlement derived
-  from a settled payment rather than from client input
-- **time**: a listing expires on a date, so the clock has to be controllable in tests
-- **dirty data**: deduplication across sources, which is the actual hard part of aggregation
+Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
 
-**A tool for the job search that produced it.** The collector gathers SDET postings from
-several sources into one deduplicated list. That is work that has to happen anyway.
+```bash
+ng generate component component-name
+```
 
-Revenue is a third-order concern and is not a premise of this project.
+For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
 
-## Stack
+```bash
+ng generate --help
+```
 
-Angular with SSR, one Node process serving both the rendered application and the API,
-Postgres, Tailwind, GitHub Actions for CI and for scheduled work. Reasoning and rejected
-alternatives in `docs/adr/0003`. No microservices, `docs/adr/0001`.
+## Building
 
-## State
+To build the project run:
 
-Nothing built. The next move is to get an ugly public URL up before any feature exists.
+```bash
+ng build
+```
+
+This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+
+## Running unit tests
+
+To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+
+```bash
+ng test
+```
+
+## Running end-to-end tests
+
+For end-to-end (e2e) testing, run:
+
+```bash
+ng e2e
+```
+
+Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+
+## Additional Resources
+
+For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
