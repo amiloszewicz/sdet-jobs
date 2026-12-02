@@ -1,8 +1,7 @@
 # How a decision gets written here
 
-Structure comes from `~/Workspace/knowledge/templates/adr.md`: Context, Decision,
-Alternatives considered, Consequences, Revisit when. Don't restate that template here,
-follow it.
+Every ADR opens with Status and Date, then has these sections in this order: Context,
+Decision, Alternatives considered, Consequences, Revisit when, Source.
 
 Two rules on top of it, both taken from how `projects/demo-app/docs/DECISIONS.md` was
 actually written, because that discipline held up under review and is worth repeating
