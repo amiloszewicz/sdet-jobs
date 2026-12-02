@@ -2,14 +2,28 @@
 
 **Status:** accepted
 **Date:** 2026-09-08
+**Amended:** 2026-12-02. Context and Option A overstated what client rendering costs in
+search. Corrected against Google's documentation. The decision did not change.
 
 ## Context
 
 `docs/adr/0002` requires every paid listing to exist at a stable URL, server rendered,
 carrying `JobPosting` JSON-LD and listed in the sitemap. That is the project's one
-structural advantage over the incumbent, and it costs about a day. A client-rendered
-single-page application does not satisfy it: the jobs surface needs crawlable markup at a
-real URL, not markup that appears after JavaScript runs.
+structural advantage over the incumbent, and it costs about a day.
+
+A client-rendered single-page application would not be invisible to search. Google renders
+JavaScript with an evergreen Chromium and reads JSON-LD that JavaScript adds to the DOM.
+But a page waits in a rendering queue, "a few seconds, but it can take longer than that",
+and "not all bots can run JavaScript". Google's own advice is that server-side or
+pre-rendering "is still a great idea". Server rendering puts the markup in the first
+response, so every crawler reads it on the first fetch. This comes from Google's
+documentation, not from a measurement made here.
+
+For this project the stronger reason is the tests. With the markup in the server response,
+the CI check `0002` asks for is an HTTP request and an HTML parse, with no browser. With
+client rendering, every such check needs a browser to run the page first. The test system
+is the product here, so the cheaper test layer decides. This is reasoning, not a
+measurement.
 
 `docs/adr/0001` requires one deployable with enforced internal module boundaries.
 
@@ -72,10 +86,18 @@ forced it.
 
 ### Option A: Angular SPA with no SSR
 
-The default and the fastest first week. It loses because it silently voids `0002`. The
-listing pages would exist, look fine to a human, and be invisible to the one distribution
-channel available for free. This is the decision that would quietly remove the project's
-only structural advantage while appearing to change nothing.
+The default and the fastest first week. It does not save a server: the API, the Stripe
+webhooks and the cron endpoint need a Node process regardless, so SSR adds only the
+rendering, not a deployable.
+
+It loses on two counts, neither fatal alone. Listings would still be indexed, but later,
+and only by crawlers that run JavaScript, which weakens the one advantage `0002` relies on.
+And every check of what a crawler sees would need a browser, which turns the
+structured-data gate from a fast HTTP test into a slow browser test.
+
+It is also the harder choice to reverse. Dropping SSR later is a configuration change.
+Adding it later means auditing every component for code that assumes a browser during
+initialization.
 
 ### Option B: separate API service plus an Angular front end
 
@@ -143,6 +165,12 @@ practice Adam wants to build anyway.
   https://angular.dev/guide/performance
 - Angular, SSR guide: https://angular.dev/guide/ssr
 - Angular, hydration and the mismatch failure modes: https://angular.dev/guide/hydration
+- Google, JavaScript SEO basics, the rendering queue and "not all bots can run JavaScript"
+  (documentation, read 2026-12-02, not measured):
+  https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+- Google, structured data generated with JavaScript (documentation, read 2026-12-02, not
+  measured):
+  https://developers.google.com/search/docs/appearance/structured-data/generate-structured-data-with-javascript
 - Angular CDK, behaviour without styling: https://material.angular.io/cdk/categories
 - Postgres `jsonb`: https://www.postgresql.org/docs/current/datatype-json.html
 - Tailwind: https://tailwindcss.com/docs/installation
